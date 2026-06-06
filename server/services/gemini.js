@@ -1,5 +1,4 @@
-const GEMINI_MODEL = 'gemini-1.5-flash'
-
+const GEMINI_MODEL = 'gemini-2.5-flash'
 function buildSystemInstruction(context = {}) {
   const role = context.roleLabel || 'Software Engineering'
   const background = context.backgroundLabel || 'Recent Graduate'
