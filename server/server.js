@@ -1,44 +1,28 @@
-const express = require('express')
-const cors = require('cors')
-const bodyParser = require('body-parser')
-require('dotenv').config()
+require('dotenv').config();
+const express = require('express');
+const cors    = require('cors');
 
-const app = express()
-app.use(cors())
-app.use(bodyParser.json())
+const authRoutes       = require('./routes/auth');
+const assessmentRoutes = require('./routes/assessment');
+const roadmapRoutes    = require('./routes/roadmap');
+const interviewRoutes  = require('./routes/interview');
 
-// Simple in-memory store for demo
-const assessments = {}
-let idCounter = 1
+const app = express();
 
-app.post('/api/assessment', (req, res)=>{
-  const id = idCounter++
-  const payload = req.body
-  assessments[id] = payload
-  res.json({ assessmentId: id })
-})
+app.use(cors({ origin: '*' }));
+app.use(express.json());
 
-app.get('/api/assessment/:id/results', (req,res)=>{
-  const id = req.params.id
-  const payload = assessments[id]
-  if(!payload) return res.status(404).json({error:'not found'})
-  // simple readiness calc
-  const skills = payload.skills || {}
-  const vals = Object.values(skills).map(n=>Number(n)||0)
-  const score = Math.round((vals.reduce((a,b)=>a+b,0) / (vals.length * 100)) * 100)
-  res.json({ score, skills })
-})
+app.use('/api/auth',       authRoutes);
+app.use('/api/assessment', assessmentRoutes);
+app.use('/api/roadmap',    roadmapRoutes);
+app.use('/api/interview',  interviewRoutes);
 
-app.post('/api/interview/message', (req,res)=>{
-  const { message } = req.body
-  // mock AI reply
-  res.json({ reply: `Mock AI feedback: concise tip for '${message.slice(0,40)}'` })
-})
+app.get('/health', (req, res) => res.json({ status: 'ok', project: 'SkillBridge AI' }));
 
-app.get('/api/roadmap/:id', (req,res)=>{
-  // return simple roadmap
-  res.json({ roadmap: [ { title:'Learn fundamentals', weeks:2 }, { title:'Build project', weeks:3 } ] })
-})
+app.use((err, req, res, next) => {
+  console.error(err.stack);
+  res.status(500).json({ error: 'Internal server error', details: err.message });
+});
 
-const PORT = process.env.PORT || 4000
-app.listen(PORT, ()=> console.log('Server running on port', PORT))
+const PORT = process.env.PORT || 4000;
+app.listen(PORT, () => console.log(`SkillBridge backend running on port ${PORT}`));

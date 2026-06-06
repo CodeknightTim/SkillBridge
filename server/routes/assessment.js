@@ -1,9 +1,9 @@
-const express = require('express')
-const router = express.Router()
+const express  = require('express');
+const router   = express.Router();
+const auth     = require('../middleware/authMiddleware');
+const { submitAssessment, getLatestAssessment } = require('../controllers/assessmentController');
 
-router.post('/', (req,res)=>{
-  // delegate to main server demo
-  res.status(501).json({ error: 'Use top-level /api/assessment in demo server.js' })
-})
+router.post('/',       auth, submitAssessment);
+router.get('/latest',  auth, getLatestAssessment);
 
-module.exports = router
+module.exports = router;
